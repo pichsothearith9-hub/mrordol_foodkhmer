@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Point of sale for restaurants and cafes">
+    <meta name="theme-color" content="#ea580c">
+    <title>Food POS</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ea580c'/%3E%3Ctext x='32' y='43' font-size='34' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <noscript>This app needs JavaScript to run.</noscript>
+    <div class="app">
+        <header class="topbar">
+            <h1>មរកអាហាខ្មែរ</h1>
+            <nav class="tabs" id="tabs" aria-label="Main">
+                <button type="button" class="tab active" data-tab="pos"><b data-i18n="tabPos">POS</b></button>
+                <button type="button" class="tab" data-tab="orders"><b data-i18n="tabOrders">Orders</b></button>
+                <button type="button" class="tab" data-tab="menu"><b data-i18n="tabMenu">Menu</b></button>
+                <button type="button" class="tab" data-tab="report"><b data-i18n="tabReport">Report</b></button>
+            </nav>
+
+            <div class="top-actions">
+                <button type="button" class="icon-btn" id="langBtn" title="Language" aria-label="Language">KM</button>
+                <button type="button" class="icon-btn" id="themeBtn" title="Theme" aria-label="Theme">Dark</button>
+            </div>
+        </header>
+        <main>
+            <section id="tab-pos" class="tab-pane active">
+                <div class="pos-layout">
+                    <!-- products -->
+                    <div class="pos-products">
+                        <div class="search-row">
+                            <input id="posSearch" type="search" data-i18n-ph="searchMenu" placeholder="Search menu..."
+                                aria-label="Search menu">
+                        </div>
+                        <div class="chips" id="categoryChips"></div>
+                        <div class="product-grid" id="productGrid"></div>
+                    </div>
+
+                    <!-- cart -->
+                    <aside class="cart panel" id="cartPanel">
+                        <div class="cart-head">
+                            <h3 data-i18n="currentOrder">Current order</h3>
+                            <button type="button" class="btn-link" id="clearCartBtn" data-i18n="clear">Clear</button>
+                        </div>
+
+                        <div class="cart-meta">
+                            <div>
+                                <label for="orderType" data-i18n="orderType">Order type</label>
+                                <select id="orderType">
+                                    <option value="dinein" data-i18n="dineIn">Dine in</option>
+                                    <option value="takeaway" data-i18n="takeaway">Takeaway</option>
+                                    <option value="delivery" data-i18n="delivery">Delivery</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="tableNo" data-i18n="tableNo">Table / Name</label>
+                                <input id="tableNo" type="text" maxlength="20" placeholder="T1">
+                            </div>
+                        </div>
+
+                        <ul class="cart-items" id="cartItems"></ul>
+
+                        <div class="cart-totals">
+                            <div class="row"><span data-i18n="subtotal">Subtotal</span><b id="tSub">$0.00</b></div>
+                            <div class="row">
+                                <span><span data-i18n="discount">Discount</span> (%)
+                                    <input id="discPct" type="number" min="0" max="100" value="0" class="mini-input"
+                                        aria-label="Discount percent">
+                                </span>
+                                <b id="tDisc">-$0.00</b>
+                            </div>
+                            <div class="row">
+                                <span><span data-i18n="tax">Tax</span> <span id="taxLabel"></span></span>
+                                <b id="tTax">$0.00</b>
+                            </div>
+                            <div class="row total"><span data-i18n="total">Total</span><b id="tTotal">$0.00</b></div>
+                            <div class="row khr"><span></span><span id="tKhr">0 ៛</span></div>
+                        </div>
+
+                        <button type="button" class="btn-pay" id="payBtn" disabled data-i18n="pay">Pay</button>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ============ ORDERS ============ -->
+            <section id="tab-orders" class="tab-pane">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 data-i18n="orderHistory">Order history</h3>
+                        <div class="toolbar-inline">
+                            <input id="ordDate" type="date" aria-label="Date">
+                            <input id="ordSearch" type="search" data-i18n-ph="searchOrder"
+                                placeholder="Search order #, table..." aria-label="Search orders">
+                            <button type="button" class="btn-gray" id="ordAllBtn" data-i18n="allDates">All
+                                dates</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="time">Time</th>
+                                    <th data-i18n="orderType">Order type</th>
+                                    <th data-i18n="items">Items</th>
+                                    <th data-i18n="total">Total</th>
+                                    <th data-i18n="payment">Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderRows"></tbody>
+                        </table>
+                    </div>
+                    <p class="muted" id="ordSummary"></p>
+                </div>
+            </section>
+            <section id="tab-menu" class="tab-pane">
+                <div class="panel" id="menuFormPanel">
+                    <h3 id="menuFormTitle" data-i18n="addItem">Add menu item</h3>
+                    <!-- the product image field is added to this form by script.js -->
+                    <form id="menuForm" autocomplete="off">
+                        <div>
+                            <label for="mName" data-i18n="nameKm">Name</label>
+                            <input id="mName" required maxlength="60">
+                        </div>
+                        <div>
+                            <label for="mEn" data-i18n="nameEn">Name (English)</label>
+                            <input id="mEn" maxlength="60">
+                        </div>
+                        <div>
+                            <label for="mCat" data-i18n="category">Category</label>
+                            <select id="mCat"></select>
+                        </div>
+                        <div>
+                            <label for="mPrice" data-i18n="price">Price ($)</label>
+                            <input id="mPrice" type="number" step="0.01" min="0" inputmode="decimal" required>
+                        </div>
+                        <div class="check">
+                            <label><input id="mActive" type="checkbox" checked> <span
+                                    data-i18n="available">Available</span></label>
+                        </div>
+                        <div class="actions wide">
+                            <button type="submit" id="mSave" data-i18n="save">Save</button>
+                            <button type="reset" class="btn-gray" data-i18n="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3 data-i18n="menuList">Menu list</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th data-i18n="nameKm">Name</th>
+                                    <th data-i18n="category">Category</th>
+                                    <th data-i18n="price">Price</th>
+                                    <th data-i18n="status">Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="menuRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="tab-report" class="tab-pane">
+                <div class="stats">
+                    <div class="card">
+                        <p data-i18n="todayOrders">Orders today</p><strong id="rOrders">0</strong>
+                    </div>
+                    <div class="card">
+                        <p data-i18n="todaySales">Sales today</p><strong id="rSales">$0.00</strong>
+                    </div>
+                    <div class="card">
+                        <p data-i18n="itemsSold">Items sold</p><strong id="rItems">0</strong>
+                    </div>
+                    <div class="card">
+                        <p data-i18n="avgOrder">Average order</p><strong id="rAvg">$0.00</strong>
+                    </div>
+                    <div class="card">
+                        <p data-i18n="cashSales">Cash</p><strong id="rCash">$0.00</strong>
+                    </div>
+                    <div class="card">
+                        <p data-i18n="otherSales">Card / QR</p><strong id="rOther">$0.00</strong>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel">
+                        <h3 data-i18n="last7">Last 7 days</h3>
+                        <div class="bars" id="weekBars"></div>
+                    </div>
+                    <div class="panel">
+                        <h3 data-i18n="topSellers">Top sellers today</h3>
+                        <ol class="top-list" id="topList"></ol>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 data-i18n="settings">Settings</h3>
+                    <form id="settingsForm" autocomplete="off">
+                        <div>
+                            <label for="sName" data-i18n="shopName">Shop name</label>
+                            <input id="sName" maxlength="40">
+                        </div>
+                        <div>
+                            <label for="sTax" data-i18n="taxRate">Tax rate (%)</label>
+                            <input id="sTax" type="number" min="0" max="100" step="0.1">
+                        </div>
+                        <div>
+                            <label for="sRate" data-i18n="khrRate">Exchange rate (៛ per $1)</label>
+                            <input id="sRate" type="number" min="1" step="1">
+                        </div>
+                        <div>
+                            <label for="sPhone" data-i18n="shopPhone">Phone</label>
+                            <input id="sPhone" type="tel" maxlength="30">
+                        </div>
+                        <div class="actions wide">
+                            <button type="submit" data-i18n="save">Save</button>
+                            <button type="button" class="btn-gray" id="csvBtn" data-i18n="exportCsv">Export CSV</button>
+                            <button type="button" class="btn-gray" id="backupBtn" data-i18n="backup">Backup</button>
+                            <button type="button" class="btn-gray" id="restoreBtn" data-i18n="restore">Restore</button>
+                            <button type="button" class="btn-del" id="resetBtn" data-i18n="resetAll">Reset all
+                                data</button>
+                            <input type="file" id="restoreFile" accept="application/json" hidden>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ PAYMENT MODAL ============ -->
+    <div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle" hidden>
+        <div class="modal-box">
+            <h3 id="payTitle" data-i18n="payment">Payment</h3>
+            <div class="pay-total">
+                <small data-i18n="total">Total</small>
+                <strong id="pmTotal">$0.00</strong>
+                <small id="pmKhr"></small>
+            </div>
+
+            <div class="methods" id="methods">
+                <button type="button" class="method active" data-method="cash" data-i18n="cash">Cash</button>
+                <button type="button" class="method" data-method="card" data-i18n="card">Card</button>
+                <button type="button" class="method" data-method="qr">KHQR</button>
+            </div>
+
+            <div id="cashBox">
+                <label for="pmReceived" data-i18n="received">Cash received ($)</label>
+                <input id="pmReceived" type="number" step="0.01" min="0" inputmode="decimal">
+                <div class="quick" id="quickCash"></div>
+                <div class="row total"><span data-i18n="change">Change</span><b id="pmChange">$0.00</b></div>
+            </div>
+
+            <div class="actions modal-actions">
+                <button type="button" id="pmConfirm" data-i18n="confirmPay">Confirm payment</button>
+                <button type="button" class="btn-gray" id="pmCancel" data-i18n="cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ RECEIPT MODAL ============ -->
+    <div class="modal" id="receiptModal" role="dialog" aria-modal="true" aria-label="Receipt" hidden>
+        <div class="modal-box receipt-box">
+            <div id="receipt" class="receipt"></div>
+            <div class="actions modal-actions">
+                <button type="button" id="rcPrint" data-i18n="print">Print</button>
+                <button type="button" class="btn-gray" id="rcClose" data-i18n="close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./script.js"></script>
+</body>
+
+</html>
